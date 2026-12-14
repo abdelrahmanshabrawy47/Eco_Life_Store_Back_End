@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 
-class categories extends Model
+class Categories extends Model
 {
     protected $fillable = [
         'id',
@@ -17,6 +17,6 @@ class categories extends Model
 
     public function parent()
     {
-        return $this->belongsTo(categories::class, 'parent_id');
+        return $this->belongsTo(Categories::class, 'parent_id');
     }
 }

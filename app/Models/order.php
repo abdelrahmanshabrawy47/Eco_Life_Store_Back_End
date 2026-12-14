@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\User;
 
-use App\Models\address;
+use App\Models\Address;
 
-use App\Models\order_item;
+use App\Models\Order_item;
 
-class order extends Model
+class Order extends Model
 {
     protected $fillable = [
         'id',
@@ -34,11 +34,11 @@ class order extends Model
 
     public function address()
     {
-        return $this->belongsTo(address::class, 'address_id');
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function items()
     {
-        return $this->hasMany(order_item::class);
+        return $this->hasMany(Order_item::class);
     }
 }

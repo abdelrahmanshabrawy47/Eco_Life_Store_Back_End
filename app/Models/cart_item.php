@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\User;
 
-use App\Models\product;
+use App\Models\Product;
 
-class cart_item extends Model
+class Cart_item extends Model
 {
     protected $fillable = [
         'id',
@@ -24,6 +24,6 @@ class cart_item extends Model
 
     public function product()
     {
-        return $this->belongsTo(product::class);
+        return $this->belongsTo(Product::class);
     }
 }

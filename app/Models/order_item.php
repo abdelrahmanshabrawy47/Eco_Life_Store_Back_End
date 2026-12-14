@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\Order;
 
-use App\Models\product;
+use App\Models\Product;
 
 
-class order_item extends Model
+class Order_item extends Model
 {
     protected $fillable = [
         'id',
@@ -22,11 +22,11 @@ class order_item extends Model
 
     public function order()
     {
-        return $this->belongsTo(order::class);
+        return $this->belongsTo(Order::class);
     }
 
     public function product()
     {
-        return $this->belongsTo(product::class);
+        return $this->belongsTo(Product::class);
     }
 }

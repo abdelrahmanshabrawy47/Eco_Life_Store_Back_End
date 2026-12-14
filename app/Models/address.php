@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\User;
 
-use App\Models\order;
+use App\Models\Order;
 
-class address extends Model
+class Address extends Model
 {
     protected $fillable = [
         'id',
@@ -28,7 +28,7 @@ class address extends Model
 
     public function orders()
     {
-        return $this->hasMany(order::class, 'address_id');
+        return $this->hasMany(Order::class, 'address_id');
     }
 
     

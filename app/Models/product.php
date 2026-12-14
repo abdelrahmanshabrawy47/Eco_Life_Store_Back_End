@@ -4,12 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\categories;
+use App\Models\Categories;
 
-use App\Models\cart_item;
+use App\Models\Cart_item;
 
 
-class product extends Model
+class Product extends Model
 {
     protected $fillable = [
         'id',
@@ -27,11 +27,11 @@ class product extends Model
 
     public function category()
     {
-        return $this->belongsTo(categories::class, 'category_id');
+        return $this->belongsTo(Categories::class, 'category_id');
     }
 
     public function cartItems()
     {
-        return $this->hasMany(cart_item::class);
+        return $this->hasMany(Cart_item::class);
     }
 }
