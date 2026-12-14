@@ -4,6 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+use App\Models\categories;
+
+use App\Models\cart_item;
+
+
 class product extends Model
 {
     protected $fillable = [

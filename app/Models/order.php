@@ -4,6 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+use App\Models\User;
+
+use App\Models\address;
+
+use App\Models\order_item;
+
 class order extends Model
 {
     protected $fillable = [
@@ -23,7 +29,7 @@ class order extends Model
 
     public function user()
     {
-        return $this->belongsTo(user::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function address()
