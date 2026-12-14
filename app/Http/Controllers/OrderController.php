@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\order;
 
 class OrderController extends Controller
 {
@@ -11,7 +12,11 @@ class OrderController extends Controller
      */
     public function index()
     {
-        //
+        $orders = order::all();
+        return response()->json([
+            'message' => "Orders Retrieved Successfully",
+            'data' => $orders
+        ],200);
     }
 
     /**
@@ -19,7 +24,10 @@ class OrderController extends Controller
      */
     public function create()
     {
-        //
+        return response()->json([
+            'message' => 'create order form',
+        
+        ],200);
     }
 
     /**
@@ -27,7 +35,25 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            "user_id" => "required|exists:users,id",
+            "address_id" => "required|exists:addresses,id",
+            'order_number' => 'required|string|max:255',
+            'status' => 'required|string|max:50',
+            'payment_method' => 'required|string|max:50',
+            'payment_status' => 'required|string|max:50',
+            'total_amount' => 'required|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'shipping_fee' => 'nullable|numeric|min:0',
+            'total' => 'required|numeric|min:0',
+        ]);
+
+        $order = order::create($request->all());
+
+        return response()->json([
+            'message' => 'Order created successfully',
+            'data' => $order
+        ], 201);
     }
 
     /**
@@ -35,7 +61,18 @@ class OrderController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $order = order::find($id);
+
+        if (!$order) {
+            return response()->json([
+                'message' => 'Order not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Order retrieved successfully',
+            'data' => $order
+        ], 200);
     }
 
     /**
@@ -43,7 +80,18 @@ class OrderController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $order = order::find($id);
+
+        if (!$order) {
+            return response()->json([
+                'message' => 'Order not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Edit order form',
+            'data' => $order
+        ], 200);
     }
 
     /**
@@ -51,7 +99,33 @@ class OrderController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $order = order::find($id);
+
+        if (!$order) {
+            return response()->json([
+                'message' => 'Order not found',
+            ], 404);
+        }
+
+        $request->validate([
+            "user_id" => "required|exists:users,id",
+            "address_id" => "required|exists:addresses,id",
+            'order_number' => 'required|string|max:255',
+            'status' => 'required|string|max:50',
+            'payment_method' => 'required|string|max:50',
+            'payment_status' => 'required|string|max:50',
+            'total_amount' => 'required|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'shipping_fee' => 'nullable|numeric|min:0',
+            'total' => 'required|numeric|min:0',
+        ]);
+
+        $order->update($request->all());
+
+        return response()->json([
+            'message' => 'Order updated successfully',
+            'data' => $order
+        ], 200);
     }
 
     /**
@@ -59,6 +133,18 @@ class OrderController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $order = order::find($id);
+
+        if (!$order) {
+            return response()->json([
+                'message' => 'Order not found',
+            ], 404);
+        }
+
+        $order->delete();
+
+        return response()->json([
+            'message' => 'Order deleted successfully',
+        ], 200);
     }
 }

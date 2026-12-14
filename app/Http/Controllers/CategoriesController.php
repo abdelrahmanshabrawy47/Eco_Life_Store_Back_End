@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\categories;
 
 class CategoriesController extends Controller
 {
@@ -11,7 +12,11 @@ class CategoriesController extends Controller
      */
     public function index()
     {
-        //
+        $categories = categories::all();
+        return response()->json([
+            'message' => 'Categories retrieved successfully',
+            'data' => $categories
+        ], 200);
     }
 
     /**
@@ -19,7 +24,9 @@ class CategoriesController extends Controller
      */
     public function create()
     {
-        //
+        return response()->json([
+            'message' => 'Create category form',
+        ], 200);
     }
 
     /**
@@ -27,7 +34,17 @@ class CategoriesController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        $category = categories::create($request->all());
+
+        return response()->json([
+            'message' => 'Category created successfully',
+            'data' => $category
+        ], 201);
     }
 
     /**
@@ -35,7 +52,18 @@ class CategoriesController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $category = categories::find($id);
+
+        if (!$category) {
+            return response()->json([
+                'message' => 'Category not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Category retrieved successfully',
+            'data' => $category
+        ], 200);
     }
 
     /**
@@ -43,7 +71,18 @@ class CategoriesController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $category = categories::find($id);
+
+        if (!$category) {
+            return response()->json([
+                'message' => 'Category not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Edit category form',
+            'data' => $category
+        ], 200);
     }
 
     /**
@@ -51,7 +90,25 @@ class CategoriesController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $category = categories::find($id);
+
+        if (!$category) {
+            return response()->json([
+                'message' => 'Category not found',
+            ], 404);
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        $category->update($request->all());
+
+        return response()->json([
+            'message' => 'Category updated successfully',
+            'data' => $category
+        ], 200);
     }
 
     /**
@@ -59,6 +116,18 @@ class CategoriesController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $category = categories::find($id);
+
+        if (!$category) {
+            return response()->json([
+                'message' => 'Category not found',
+            ], 404);
+        }
+
+        $category->delete();
+
+        return response()->json([
+            'message' => 'Category deleted successfully',
+        ], 200);
     }
 }

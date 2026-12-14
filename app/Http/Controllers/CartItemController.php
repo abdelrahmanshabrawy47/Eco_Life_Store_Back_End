@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\cart_item;
 
 class CartItemController extends Controller
 {
@@ -11,7 +12,11 @@ class CartItemController extends Controller
      */
     public function index()
     {
-        //
+        $cartItems = cart_item::all();
+        return response()->json([
+            'message' => 'Cart items retrieved successfully',
+            'data' => $cartItems
+        ], 200);
     }
 
     /**
@@ -19,7 +24,9 @@ class CartItemController extends Controller
      */
     public function create()
     {
-        //
+        return response()->json([
+            'message' => 'Create cart item form',
+        ], 200);
     }
 
     /**
@@ -27,7 +34,18 @@ class CartItemController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        $cartItem = cart_item::create($request->all());
+
+        return response()->json([
+            'message' => 'Cart item created successfully',
+            'data' => $cartItem
+        ], 201);
     }
 
     /**
@@ -35,7 +53,18 @@ class CartItemController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $cartItem = cart_item::find($id);
+
+        if (!$cartItem) {
+            return response()->json([
+                'message' => 'Cart item not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Cart item retrieved successfully',
+            'data' => $cartItem
+        ], 200);
     }
 
     /**
@@ -43,7 +72,18 @@ class CartItemController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $cartItem = cart_item::find($id);
+
+        if (!$cartItem) {
+            return response()->json([
+                'message' => 'Cart item not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Edit cart item form',
+            'data' => $cartItem
+        ], 200);
     }
 
     /**
@@ -51,7 +91,26 @@ class CartItemController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $cartItem = cart_item::find($id);
+
+        if (!$cartItem) {
+            return response()->json([
+                'message' => 'Cart item not found',
+            ], 404);
+        }
+
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        $cartItem->update($request->all());
+
+        return response()->json([
+            'message' => 'Cart item updated successfully',
+            'data' => $cartItem
+        ], 200);
     }
 
     /**
@@ -59,6 +118,18 @@ class CartItemController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $cartItem = cart_item::find($id);
+
+        if (!$cartItem) {
+            return response()->json([
+                'message' => 'Cart item not found',
+            ], 404);
+        }
+
+        $cartItem->delete();
+
+        return response()->json([
+            'message' => 'Cart item deleted successfully',
+        ], 200);
     }
 }
