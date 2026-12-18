@@ -140,7 +140,7 @@ class AddressController extends Controller
             'phone' => 'nullable|regex:/^\d{1,10}$/|lte:2147483647',
             'city' => 'nullable|string|max:255',
             'street' => 'nullable|string|max:255',
-            'postal_code' => 'required|string|max:20',
+            'postal_code' => 'nullable|string|max:20',
             'is_default' => 'sometimes|boolean',
         ]);
         if (isset($validated['phone'])) {
