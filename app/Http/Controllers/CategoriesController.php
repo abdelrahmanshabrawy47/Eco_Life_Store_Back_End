@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\categories;
+use App\Models\Categories;
+use Illuminate\Support\Str;
 
 class CategoriesController extends Controller
 {
@@ -12,7 +13,7 @@ class CategoriesController extends Controller
      */
     public function index()
     {
-        $categories = categories::all();
+        $categories = Categories::all();
         return response()->json([
             'message' => 'Categories retrieved successfully',
             'data' => $categories
@@ -34,12 +35,12 @@ class CategoriesController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
         ]);
+        $validated['slug'] = Str::slug($validated['name']);
 
-        $category = categories::create($request->all());
+        $category = Categories::create($validated);
 
         return response()->json([
             'message' => 'Category created successfully',
@@ -52,7 +53,7 @@ class CategoriesController extends Controller
      */
     public function show(string $id)
     {
-        $category = categories::find($id);
+        $category = Categories::find($id);
 
         if (!$category) {
             return response()->json([
@@ -71,7 +72,7 @@ class CategoriesController extends Controller
      */
     public function edit(string $id)
     {
-        $category = categories::find($id);
+        $category = Categories::find($id);
 
         if (!$category) {
             return response()->json([
@@ -90,7 +91,7 @@ class CategoriesController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $category = categories::find($id);
+        $category = Categories::find($id);
 
         if (!$category) {
             return response()->json([
@@ -98,12 +99,12 @@ class CategoriesController extends Controller
             ], 404);
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
         ]);
+        $validated['slug'] = Str::slug($validated['name']);
 
-        $category->update($request->all());
+        $category->update($validated);
 
         return response()->json([
             'message' => 'Category updated successfully',
@@ -116,7 +117,7 @@ class CategoriesController extends Controller
      */
     public function destroy(string $id)
     {
-        $category = categories::find($id);
+        $category = Categories::find($id);
 
         if (!$category) {
             return response()->json([

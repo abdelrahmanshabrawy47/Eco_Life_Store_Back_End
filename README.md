@@ -1,58 +1,128 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Eco Life Store Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Eco Life Store is a Laravel API and Blade admin dashboard for an eco-focused retail store.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.4.1 or newer
+- Composer
+- MySQL
+- Laravel 13
+- Sanctum
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Configure MySQL in `.env`, then run:
 
-## Contributing
+```bash
+php artisan migrate
+php artisan storage:link
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The application will normally be available at `http://localhost:8000`.
 
-## Code of Conduct
+## Database Configuration
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Set `DB_CONNECTION=mysql` and provide placeholder-free local values for:
 
-## Security Vulnerabilities
+- `DB_HOST`
+- `DB_PORT`
+- `DB_DATABASE`
+- `DB_USERNAME`
+- `DB_PASSWORD`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Run migrations after the database is created:
 
-## License
+```bash
+php artisan migrate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Image Storage
+
+Product images are stored under `storage/app/public/products`. Create the public link with:
+
+```bash
+php artisan storage:link
+```
+
+## Sanctum API Authentication
+
+Register or log in through the public auth endpoints. The login response contains a plain-text Sanctum token. Send it in protected requests:
+
+```http
+Authorization: Bearer YOUR_TOKEN
+```
+
+Do not expose or commit generated tokens.
+
+## API Endpoints
+
+### Public
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/api/register` | PUBLIC | Register a customer |
+| POST | `/api/login` | PUBLIC | Receive a Sanctum token |
+| GET | `/api/products` | PUBLIC | List products |
+| GET | `/api/products/{product}` | PUBLIC | Show a product |
+| GET | `/api/categories` | PUBLIC | List categories |
+| GET | `/api/categories/{category}` | PUBLIC | Show a category |
+
+### Authenticated Customer API
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/api/user` | AUTH | Current user |
+| POST | `/api/logout` | AUTH | Revoke the current token |
+| GET/POST | `/api/cart-items` | AUTH | Owned cart items |
+| GET/PUT/PATCH/DELETE | `/api/cart-items/{id}` | AUTH | Manage owned cart item |
+| GET/POST | `/api/addresses` | AUTH | Owned addresses |
+| GET/PUT/PATCH/DELETE | `/api/addresses/{id}` | AUTH | Manage owned address |
+| GET/POST | `/api/orders` | AUTH | Owned orders or checkout |
+| GET/PUT/PATCH/DELETE | `/api/orders/{id}` | AUTH | Manage owned order |
+| GET/POST | `/api/order-items` | AUTH | Owned order items |
+| GET/PUT/PATCH/DELETE | `/api/order-items/{id}` | AUTH | Manage owned order item |
+
+Checkout uses `POST /api/orders` with `address_id` and optionally `payment_method`. Prices, totals, shipping, and ownership are calculated server-side.
+
+## Admin Dashboard
+
+The dashboard uses Laravel Blade and normal web-session authentication, not Sanctum.
+
+Open:
+
+```text
+/admin/login
+```
+
+Use an account whose `is_admin` value is true. Protected dashboard routes:
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/admin` | ADMIN | Dashboard |
+| Resource routes | `/admin/products` | ADMIN | Product management |
+| Resource routes | `/admin/categories` | ADMIN | Category management |
+| GET/PATCH | `/admin/orders` and `/admin/orders/{id}/status` | ADMIN | Order management |
+| GET | `/admin/users` | ADMIN | Read-only user list |
+| POST | `/admin/logout` | ADMIN | End dashboard session |
+
+## Testing
+
+```bash
+php artisan test
+```
+
+The test suite uses PHPUnit's in-memory SQLite configuration.
+
+## Known Limitations
+
+- Shipping is currently calculated as `$0.00`.
+- The dashboard and API use separate authentication mechanisms.
+- Admin user creation and user editing/deletion are not implemented.

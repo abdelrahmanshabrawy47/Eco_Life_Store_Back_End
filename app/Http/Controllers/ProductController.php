@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\product;
+use App\Models\Product;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -12,7 +13,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = product::all();
+        $products = Product::all();
         return response()->json([
             'message' => 'Products retrieved successfully',
             'data' => $products
@@ -34,19 +35,24 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            "category_id" => "required|exists:categories,id",
-            "name" => "required|string|max:255",
-            "slug" => "required|string|max:255|unique:products",
-            "price" => "required|numeric|min:0",
-            "image" => "nullable|string|max:255",
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:products,slug',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'image' => 'nullable|image|max:5120',
+            'material' => 'nullable|string|max:255',
+            'eco_score' => 'nullable|integer|min:0|max:100',
+            'is_active' => 'sometimes|boolean',
         ]);
+
+        $validated['slug'] = Str::slug($validated['slug'] ?? $validated['name']);
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('public/images');
-            $request->merge(['image' => $imagePath]);
+            $validated['image'] = $request->file('image')->store('images', 'public');
         }
 
-        $product = product::create($request->all());
+        $product = Product::create($validated);
 
         return response()->json([
             'message' => 'Product created successfully',
@@ -59,7 +65,7 @@ class ProductController extends Controller
      */
     public function show(string $id)
     {
-        $product = product::find($id);
+        $product = Product::find($id);
 
         if (!$product) {
             return response()->json([
@@ -78,7 +84,7 @@ class ProductController extends Controller
      */
     public function edit(string $id)
     {
-        $product = product::find($id);
+        $product = Product::find($id);
 
         if (!$product) {
             return response()->json([
@@ -97,7 +103,7 @@ class ProductController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $product = product::find($id);
+        $product = Product::find($id);
 
         if (!$product) {
             return response()->json([
@@ -105,20 +111,25 @@ class ProductController extends Controller
             ], 404);
         }
 
-        $request->validate([
-            "category_id" => "required|exists:categories,id",
-            "name" => "required|string|max:255",
-            "slug" => "required|string|max:255|unique:products,slug," . $id,
-            "price" => "required|numeric|min:0",
-            "image" => "nullable|string|max:255",
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:products,slug,' . $id,
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'image' => 'nullable|image|max:5120',
+            'material' => 'nullable|string|max:255',
+            'eco_score' => 'nullable|integer|min:0|max:100',
+            'is_active' => 'sometimes|boolean',
         ]);
 
+        $validated['slug'] = Str::slug($validated['slug'] ?? $validated['name']);
+
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('public/images');
-            $request->merge(['image' => $imagePath]);
+            $validated['image'] = $request->file('image')->store('images', 'public');
         }
 
-        $product->update($request->all());
+        $product->update($validated);
 
         return response()->json([
             'message' => 'Product updated successfully',
@@ -131,7 +142,7 @@ class ProductController extends Controller
      */
     public function destroy(string $id)
     {
-        $product = product::find($id);
+        $product = Product::find($id);
 
         if (!$product) {
             return response()->json([

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\cart_item;
+use App\Models\Cart_item;
 
 class CartItemController extends Controller
 {
@@ -12,7 +12,11 @@ class CartItemController extends Controller
      */
     public function index()
     {
-        $cartItems = cart_item::all();
+        $query = Cart_item::query();
+        if (!request()->user()->is_admin) {
+            $query->where('user_id', request()->user()->id);
+        }
+        $cartItems = $query->get();
         return response()->json([
             'message' => 'Cart items retrieved successfully',
             'data' => $cartItems
@@ -34,13 +38,13 @@ class CartItemController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
+        $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
         ]);
+        $validated['user_id'] = $request->user()->id;
 
-        $cartItem = cart_item::create($request->all());
+        $cartItem = Cart_item::create($validated);
 
         return response()->json([
             'message' => 'Cart item created successfully',
@@ -53,12 +57,15 @@ class CartItemController extends Controller
      */
     public function show(string $id)
     {
-        $cartItem = cart_item::find($id);
+        $cartItem = Cart_item::find($id);
 
         if (!$cartItem) {
             return response()->json([
                 'message' => 'Cart item not found',
             ], 404);
+        }
+        if (!request()->user()->is_admin && $cartItem->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         return response()->json([
@@ -72,12 +79,15 @@ class CartItemController extends Controller
      */
     public function edit(string $id)
     {
-        $cartItem = cart_item::find($id);
+        $cartItem = Cart_item::find($id);
 
         if (!$cartItem) {
             return response()->json([
                 'message' => 'Cart item not found',
             ], 404);
+        }
+        if (!request()->user()->is_admin && $cartItem->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         return response()->json([
@@ -91,7 +101,7 @@ class CartItemController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $cartItem = cart_item::find($id);
+        $cartItem = Cart_item::find($id);
 
         if (!$cartItem) {
             return response()->json([
@@ -99,13 +109,16 @@ class CartItemController extends Controller
             ], 404);
         }
 
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
+        if (!$request->user()->is_admin && $cartItem->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $cartItem->update($request->all());
+        $cartItem->update($validated);
 
         return response()->json([
             'message' => 'Cart item updated successfully',
@@ -118,12 +131,15 @@ class CartItemController extends Controller
      */
     public function destroy(string $id)
     {
-        $cartItem = cart_item::find($id);
+        $cartItem = Cart_item::find($id);
 
         if (!$cartItem) {
             return response()->json([
                 'message' => 'Cart item not found',
             ], 404);
+        }
+        if (!request()->user()->is_admin && $cartItem->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         $cartItem->delete();

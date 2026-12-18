@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\order_item;
+use App\Models\Order_item;
+use App\Models\Order;
 
 class OrderItemController extends Controller
 {
@@ -12,7 +13,13 @@ class OrderItemController extends Controller
      */
     public function index()
     {
-        $orderItems = order_item::all();
+        $query = Order_item::whereHas('order');
+        if (!request()->user()->is_admin) {
+            $query->whereHas('order', function ($orderQuery) {
+                $orderQuery->where('user_id', request()->user()->id);
+            });
+        }
+        $orderItems = $query->get();
         return response()->json([
             'message' => 'Order items retrieved successfully',
             'data' => $orderItems
@@ -34,14 +41,18 @@ class OrderItemController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'order_id' => 'required|exists:orders,id',
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
             'unit_price' => 'required|numeric|min:0',
         ]);
+        $order = Order::findOrFail($validated['order_id']);
+        if ($order->user_id !== $request->user()->id && !$request->user()->is_admin) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
 
-        $orderItem = order_item::create($request->all());
+        $orderItem = Order_item::create($validated);
 
         return response()->json([
             'message' => 'Order item created successfully',
@@ -54,12 +65,15 @@ class OrderItemController extends Controller
      */
     public function show(string $id)
     {
-        $orderItem = order_item::find($id);
+        $orderItem = Order_item::with('order')->find($id);
 
         if (!$orderItem) {
             return response()->json([
                 'message' => 'Order item not found',
             ], 404);
+        }
+        if (!request()->user()->is_admin && $orderItem->order->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         return response()->json([
@@ -73,12 +87,15 @@ class OrderItemController extends Controller
      */
     public function edit(string $id)
     {
-        $orderItem = order_item::find($id);
+        $orderItem = Order_item::with('order')->find($id);
 
         if (!$orderItem) {
             return response()->json([
                 'message' => 'Order item not found',
             ], 404);
+        }
+        if (!request()->user()->is_admin && $orderItem->order->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         return response()->json([
@@ -92,7 +109,7 @@ class OrderItemController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $orderItem = order_item::find($id);
+        $orderItem = Order_item::with('order')->find($id);
 
         if (!$orderItem) {
             return response()->json([
@@ -100,14 +117,22 @@ class OrderItemController extends Controller
             ], 404);
         }
 
-        $request->validate([
+        if (!$request->user()->is_admin && $orderItem->order->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        $validated = $request->validate([
             'order_id' => 'required|exists:orders,id',
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
             'unit_price' => 'required|numeric|min:0',
         ]);
+        $order = Order::findOrFail($validated['order_id']);
+        if ($order->user_id !== $request->user()->id && !$request->user()->is_admin) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
 
-        $orderItem->update($request->all());
+        $orderItem->update($validated);
 
         return response()->json([
             'message' => 'Order item updated successfully',
@@ -120,12 +145,15 @@ class OrderItemController extends Controller
      */
     public function destroy(string $id)
     {
-        $orderItem = order_item::find($id);
+        $orderItem = Order_item::with('order')->find($id);
 
         if (!$orderItem) {
             return response()->json([
                 'message' => 'Order item not found',
             ], 404);
+        }
+        if (!request()->user()->is_admin && $orderItem->order->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         $orderItem->delete();

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\address;
+use App\Models\Address;
 
 class AddressController extends Controller
 {
@@ -12,10 +12,13 @@ class AddressController extends Controller
      */
     public function index()
     {
-        address::all();
+        $user = request()->user();
+        $addresses = !$user->is_admin
+            ? Address::where('user_id', $user->id)->get()
+            : Address::all();
         return response()->json([
             'message' => 'Addresses retrieved successfully',
-            'data' => address::all()
+            'data' => $addresses
         ], 200);
     }
 
@@ -34,17 +37,17 @@ class AddressController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'address_line1' => 'required|string|max:255',
-            'address_line2' => 'nullable|string|max:255',
-            'city' => 'required|string|max:100',
-            'state' => 'required|string|max:100',
-            'postal_code' => 'required|string|max:20',
-            'country' => 'required|string|max:100',
+        $validated = $request->validate([
+            'recipient_name' => 'nullable|string|max:255',
+            'phone' => 'nullable|integer',
+            'city' => 'nullable|string|max:255',
+            'street' => 'nullable|string|max:255',
+            'postal_code' => 'nullable|string|max:20',
+            'is_default' => 'sometimes|boolean',
         ]);
+        $validated['user_id'] = $request->user()->id;
 
-        $address = address::create($request->all());
+        $address = Address::create($validated);
 
         return response()->json([
             'message' => 'Address created successfully',
@@ -57,12 +60,15 @@ class AddressController extends Controller
      */
     public function show(string $id)
     {
-        $address = address::find($id);
+        $address = Address::find($id);
 
         if (!$address) {
             return response()->json([
                 'message' => 'Address not found'
             ], 404);
+        }
+        if (!request()->user()->is_admin && $address->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         return response()->json([
@@ -76,12 +82,15 @@ class AddressController extends Controller
      */
     public function edit(string $id)
     {
-        $address = address::find($id);
+        $address = Address::find($id);
 
         if (!$address) {
             return response()->json([
                 'message' => 'Address not found'
             ], 404);
+        }
+        if (!request()->user()->is_admin && $address->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         return response()->json([
@@ -95,7 +104,7 @@ class AddressController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $address = address::find($id);
+        $address = Address::find($id);
 
         if (!$address) {
             return response()->json([
@@ -103,17 +112,20 @@ class AddressController extends Controller
             ], 404);
         }
 
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'address_line1' => 'required|string|max:255',
-            'address_line2' => 'nullable|string|max:255',
-            'city' => 'required|string|max:100',
-            'state' => 'required|string|max:100',
+        if (!$request->user()->is_admin && $address->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        $validated = $request->validate([
+            'recipient_name' => 'nullable|string|max:255',
+            'phone' => 'nullable|integer',
+            'city' => 'nullable|string|max:255',
+            'street' => 'nullable|string|max:255',
             'postal_code' => 'required|string|max:20',
-            'country' => 'required|string|max:100',
+            'is_default' => 'sometimes|boolean',
         ]);
 
-        $address->update($request->all());
+        $address->update($validated);
 
         return response()->json([
             'message' => 'Address updated successfully',
@@ -126,12 +138,15 @@ class AddressController extends Controller
      */
     public function destroy(string $id)
     {
-        $address = address::find($id);
+        $address = Address::find($id);
 
         if (!$address) {
             return response()->json([
                 'message' => 'Address not found'
             ], 404);
+        }
+        if (!request()->user()->is_admin && $address->user_id !== request()->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         $address->delete();
