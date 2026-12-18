@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Cart_item;
+use App\Models\Product;
 
 class CartItemController extends Controller
 {
@@ -114,9 +115,25 @@ class CartItemController extends Controller
         }
 
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'quantity' => 'required|integer|min:1',
+            'product_id' => 'sometimes|exists:products,id',
+            'quantity' => 'sometimes|integer|min:1',
         ]);
+
+        if (isset($validated['product_id'])) {
+            $productId = $validated['product_id'];
+        } else {
+            $productId = $cartItem->product_id;
+        }
+
+        $product = Product::find($productId);
+
+        if (isset($validated['quantity'])) {
+            if ($product && $validated['quantity'] > $product->stock) {
+                return response()->json([
+                    'message' => 'The requested quantity exceeds available stock.',
+                ], 422);
+            }
+        }
 
         $cartItem->update($validated);
 
