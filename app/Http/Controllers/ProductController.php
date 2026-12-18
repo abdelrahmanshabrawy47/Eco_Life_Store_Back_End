@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -13,7 +14,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::all();
+        $products = $this->formatProducts(Product::all());
         return response()->json([
             'message' => 'Products retrieved successfully',
             'data' => $products
@@ -56,7 +57,7 @@ class ProductController extends Controller
 
         return response()->json([
             'message' => 'Product created successfully',
-            'data' => $product
+            'data' => $this->formatProduct($product)
         ], 201);
     }
 
@@ -75,7 +76,7 @@ class ProductController extends Controller
 
         return response()->json([
             'message' => 'Product retrieved successfully',
-            'data' => $product
+            'data' => $this->formatProduct($product)
         ], 200);
     }
 
@@ -133,8 +134,24 @@ class ProductController extends Controller
 
         return response()->json([
             'message' => 'Product updated successfully',
-            'data' => $product
+            'data' => $this->formatProduct($product)
         ], 200);
+    }
+
+    private function formatProducts($products)
+    {
+        return $products->map(fn (Product $product) => $this->formatProduct($product));
+    }
+
+    private function formatProduct(Product $product): array
+    {
+        $data = $product->toArray();
+
+        if (!empty($data['image'])) {
+            $data['image'] = Storage::disk('public')->url($data['image']);
+        }
+
+        return $data;
     }
 
     /**

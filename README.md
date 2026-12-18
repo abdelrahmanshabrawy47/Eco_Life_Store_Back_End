@@ -52,6 +52,8 @@ Product images are stored under `storage/app/public/products`. Create the public
 php artisan storage:link
 ```
 
+Product API responses return an absolute public image URL in the `image` field. Relative paths remain stored in the database. The Blade admin dashboard continues to use Laravel's `Storage::url()` convention.
+
 ## Sanctum API Authentication
 
 Register or log in through the public auth endpoints. The login response contains a plain-text Sanctum token. Send it in protected requests:
