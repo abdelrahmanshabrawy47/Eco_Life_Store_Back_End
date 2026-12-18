@@ -19,7 +19,7 @@ class OrderController extends Controller
      */
     public function index()
     {
-        $query = Order::query();
+        $query = Order::with('items');
         if (!request()->user()->is_admin) {
             $query->where('user_id', request()->user()->id);
         }
@@ -178,6 +178,7 @@ class OrderController extends Controller
         if (!request()->user()->is_admin && $order->user_id !== request()->user()->id) {
             return response()->json(['message' => 'Forbidden'], 403);
         }
+        $order->load('items');
 
         return response()->json([
             'message' => 'Order retrieved successfully',
