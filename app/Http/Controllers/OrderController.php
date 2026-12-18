@@ -221,7 +221,7 @@ class OrderController extends Controller
             ], 404);
         }
 
-        if (!$request->user()->is_admin && $order->user_id !== $request->user()->id) {
+        if (!$request->user()->is_admin) {
             return response()->json(['message' => 'Forbidden'], 403);
         }
 

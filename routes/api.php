@@ -23,6 +23,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('cart-items', \App\Http\Controllers\CartItemController::class);
     Route::apiResource('order-items', \App\Http\Controllers\OrderItemController::class);
-    Route::apiResource('orders', \App\Http\Controllers\OrderController::class);
+    Route::apiResource('orders', \App\Http\Controllers\OrderController::class)
+        ->except(['update']);
     Route::apiResource('addresses', \App\Http\Controllers\AddressController::class);
+});
+
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::match(['put', 'patch'], '/orders/{order}', [
+        \App\Http\Controllers\OrderController::class,
+        'update',
+    ]);
 });
