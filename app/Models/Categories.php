@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Product;
 
 class Categories extends Model
 {
@@ -18,5 +18,10 @@ class Categories extends Model
     public function parent()
     {
         return $this->belongsTo(Categories::class, 'parent_id');
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class, 'category_id');
     }
 }
