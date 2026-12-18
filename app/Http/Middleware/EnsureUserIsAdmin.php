@@ -15,7 +15,11 @@ class EnsureUserIsAdmin
         }
 
         if (!$request->user()->is_admin) {
-            abort(403);
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => 'Forbidden'], 403);
+            }
+
+            abort(403, 'Forbidden');
         }
 
         return $next($request);
