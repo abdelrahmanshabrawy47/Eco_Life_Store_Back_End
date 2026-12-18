@@ -37,14 +37,25 @@ class AddressController extends Controller
      */
     public function store(Request $request)
     {
+        if ($request->filled('phone')) {
+            $phone = preg_replace('/\s+/', '', (string) $request->input('phone'));
+            if (str_starts_with($phone, '0')) {
+                $phone = substr($phone, 1);
+            }
+            $request->merge(['phone' => $phone]);
+        }
+
         $validated = $request->validate([
             'recipient_name' => 'nullable|string|max:255',
-            'phone' => 'nullable|integer',
+            'phone' => 'nullable|regex:/^\d{1,10}$/|lte:2147483647',
             'city' => 'nullable|string|max:255',
             'street' => 'nullable|string|max:255',
             'postal_code' => 'nullable|string|max:20',
             'is_default' => 'sometimes|boolean',
         ]);
+        if (isset($validated['phone'])) {
+            $validated['phone'] = (int) $validated['phone'];
+        }
         $validated['user_id'] = $request->user()->id;
 
         $address = Address::create($validated);
@@ -116,14 +127,25 @@ class AddressController extends Controller
             return response()->json(['message' => 'Forbidden'], 403);
         }
 
+        if ($request->filled('phone')) {
+            $phone = preg_replace('/\s+/', '', (string) $request->input('phone'));
+            if (str_starts_with($phone, '0')) {
+                $phone = substr($phone, 1);
+            }
+            $request->merge(['phone' => $phone]);
+        }
+
         $validated = $request->validate([
             'recipient_name' => 'nullable|string|max:255',
-            'phone' => 'nullable|integer',
+            'phone' => 'nullable|regex:/^\d{1,10}$/|lte:2147483647',
             'city' => 'nullable|string|max:255',
             'street' => 'nullable|string|max:255',
             'postal_code' => 'required|string|max:20',
             'is_default' => 'sometimes|boolean',
         ]);
+        if (isset($validated['phone'])) {
+            $validated['phone'] = (int) $validated['phone'];
+        }
 
         $address->update($validated);
 

@@ -7,6 +7,7 @@ use App\Models\Cart_item;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class User extends Authenticatable
 {
@@ -31,6 +32,13 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
         ];
+    }
+
+    protected function phone(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $value === null ? null : (strlen((string) $value) === 10 ? '0' . $value : (string) $value)
+        );
     }
 
     public function addresses()

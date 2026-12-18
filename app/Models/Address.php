@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 
 use App\Models\Order;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Address extends Model
 {
@@ -20,6 +21,13 @@ class Address extends Model
         'postal_code',
         'is_default',
     ];
+
+    protected function phone(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $value === null ? null : (strlen((string) $value) === 10 ? '0' . $value : (string) $value)
+        );
+    }
 
     public function user()
     {

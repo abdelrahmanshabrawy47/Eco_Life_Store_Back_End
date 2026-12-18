@@ -6,23 +6,33 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        $phone = null;
+        if ($request->filled('phone')) {
+            $phone = preg_replace('/\s+/', '', (string) $request->input('phone'));
+            if (str_starts_with($phone, '0')) {
+                $phone = substr($phone, 1);
+            }
+            $request->merge(['phone' => $phone]);
+        }
+
         $validated = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'regex:/^\d{1,10}$/', 'lte:2147483647', Rule::unique('users', 'phone')],
         ])->validate();
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'phone' => $validated['phone'] ?? null,
+            'phone' => isset($validated['phone']) ? (int) $validated['phone'] : null,
         ]);
 
         $token = $user->createToken('api-token')->plainTextToken;
