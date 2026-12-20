@@ -5,7 +5,7 @@ return [
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
     'allowed_methods' => ['*'],
     'allowed_origins' => [
-        'https://REPLACE_WITH_VERCEL_DOMAIN',
+        'https://eco-life-store-front-end.vercel.app',
         'http://localhost:5173',
         'http://127.0.0.1:5173',
     ],
